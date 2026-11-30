@@ -87,6 +87,21 @@
     return { day: dn(+p.year, +p.month, +p.day), secs: (+p.hour % 24) * 3600 + (+p.minute) * 60 + (+p.second), ms: ((ms % 1000) + 1000) % 1000 };
   }
   function hm(ms) { return ms == null ? "—" : HMF.format(new Date(ms)); }
+  /* a city's own day and clock (30 Nov 2026: the shopper's city may be outside the UK — app/sun.py COUNTRIES) */
+  var LOC = {}, LHM = {};
+  function local(ms, tz) {
+    if (!tz || tz === "Europe/London") return london(ms);
+    if (!LOC[tz]) LOC[tz] = new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" });
+    var p = {}; LOC[tz].formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return { day: dn(+p.year, +p.month, +p.day), secs: (+p.hour % 24) * 3600 + (+p.minute) * 60 + (+p.second), ms: ((ms % 1000) + 1000) % 1000 };
+  }
+  function hmIn(ms, tz) {
+    if (!tz || tz === "Europe/London") return hm(ms);
+    if (ms == null) return "—";
+    if (!LHM[tz]) LHM[tz] = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    return LHM[tz].format(new Date(ms));
+  }
   /* the day an order placed now leaves, and, if that is today, the instant the cut-off passes */
   Cal.prototype.dispatch = function (nowMs, cutoff) {
     var L = london(nowMs), c = String(cutoff || "13:00").split(":"), cut = (+c[0]) * 3600 + (+c[1]) * 60;
@@ -277,14 +292,14 @@
   }
 
   /* ------------------------------------------------------------ today's arc and light (app/sky.py, app/light.py) */
-  function londonMidnight(day) {                 // the instant the UK day starts (23:00 UTC the day before, in summer)
-    var a = ymd(day), guess = Date.UTC(a[0], a[1] - 1, a[2]), L = london(guess);
-    return guess - (L.day === day ? L.secs : L.secs - 86400) * 1000;
+  function londonMidnight(day, tz) {             // the instant the city's day starts (23:00 UTC the day before, in a UK summer)
+    var a = ymd(day), guess = Date.UTC(a[0], a[1] - 1, a[2]), L = local(guess, tz);
+    return guess - (L.day === day ? L.secs : L.day > day ? L.secs + 86400 : L.secs - 86400) * 1000;
   }
   function pyf(x) { return Number.isInteger(x) ? x.toFixed(1) : String(x); }   // a float as Python prints it
   function rnd(x, n) { var k = Math.pow(10, n); return Math.round(x * k) / k; }
-  function arc(day, lat, lon) {
-    var m0 = londonMidnight(day), pts = [];
+  function arc(day, lat, lon, tz) {
+    var m0 = londonMidnight(day, tz), pts = [];
     for (var m = 0; m <= 1440; m += 10) pts.push([m, rnd(g.AASun.arcY(g.AASun.elevation(m0 + m * 60000, lat, lon)), 1)]);
     var d = "M" + pts.map(function (p) { return p[0] + "," + p[1].toFixed(1); }).join("L"), peak = pts[0];
     pts.forEach(function (p) { if (p[1] < peak[1]) peak = p; });
@@ -295,11 +310,12 @@
       sunrise_x: mins(ev.sunrise), sunset_x: mins(ev.sunset), first_x: mins(ev.first_light), last_x: mins(ev.last_light) };
   }
   function lightAt(city, nowMs) {               // what partials/arc.html reads from light.context and sky_context
-    var c = S.cities[city] || S.cities.London, L = london(nowMs), a = ymd(L.day), b = ymd(L.day + 1);
+    var c = S.cities[city] || S.cities.London, tz = c[2] || "Europe/London", L = local(nowMs, tz), a = ymd(L.day), b = ymd(L.day + 1);
+    var hm = function (ms) { return hmIn(ms, tz); };
     var ev = g.AASun.day(a[0], a[1] - 1, a[2], c[0], c[1]), tm = g.AASun.day(b[0], b[1] - 1, b[2], c[0], c[1]);
     var sr = ev.sunrise, ss = ev.sunset, fl = ev.first_light || sr, ll = ev.last_light || ss;
     var elev = g.AASun.elevation(nowMs, c[0], c[1]), now = rnd(Math.floor(L.secs / 60) / 14.4, 2);
-    return { city: city, lat: c[0], lon: c[1], day: L.day, sunrise: hm(sr), sunset: hm(ss),
+    return { city: city, lat: c[0], lon: c[1], tz: tz, day: L.day, sunrise: hm(sr), sunset: hm(ss),
       times: { dawn: hm(fl) + "–" + hm(sr), day: hm(sr) + "–" + hm(ss), dusk: hm(ss) + "–" + hm(ll), night: hm(ll) + "–" + hm(tm.first_light || tm.sunrise) },
       sun_at: { x: now, y: rnd(g.AASun.arcY(elev) / 160 * 100, 2), state: elev > -0.833 ? "up" : (elev >= -6 ? "edge" : "down") } };
   }
@@ -323,7 +339,7 @@
   }
   function skyApi(city, nowMs) {
     var lc = lightAt(S.cities[city] ? city : "London", nowMs == null ? Date.now() : nowMs);
-    return { arc: arcHTML(arc(lc.day, lc.lat, lc.lon), lc), times: lc.times };
+    return { arc: arcHTML(arc(lc.day, lc.lat, lc.lon, lc.tz), lc), times: lc.times, country: (S.cities[lc.city] || [])[3], tz: lc.tz };
   }
 
   /* ------------------------------------------------------------ checkout and payment rules (app/orders.py, app/payments.py) */
@@ -488,11 +504,16 @@
     var n = bagCount(); c.textContent = n ? n : ""; c.dataset.n = n;
     var a = c.closest("a"); if (a) a.setAttribute("aria-label", "Bag, " + n + " item" + (n === 1 ? "" : "s"));
   }
+  function zoneCity() {                          // until the shopper chooses: the first city in the browser's own time zone
+    var z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    for (var c in S.cities) if (S.cities[c][2] === z && S.cities[c][4]) return c;
+    return null;
+  }
   function lightData() {                         // the city and light the shopper chose, from their cookies
     var el = $("#light-data"), L = {};
     try { L = JSON.parse(el.textContent); } catch (e) {}
     var city = cookie("aa_city"), ov = cookie("aa_light");
-    L.city = S.cities[city] ? city : "London";
+    L.city = S.cities[city] ? city : (zoneCity() || "London");
     L.override = ov === "day" || ov === "night" ? ov : "auto";
     if (el) el.textContent = JSON.stringify(L);
     var sel = $("#light-city"); if (sel) sel.value = L.city;
@@ -523,7 +544,7 @@
   function home() {
     var slot = $("#arc-slot"); if (!slot) return;
     var L = lightData(), lc = lightAt(L.city, Date.now());
-    slot.innerHTML = arcHTML(arc(lc.day, lc.lat, lc.lon), lc);
+    slot.innerHTML = arcHTML(arc(lc.day, lc.lat, lc.lon, lc.tz), lc);
     Object.keys(lc.times).forEach(function (ph) { var t = $('[data-t="' + ph + '"]'); if (t) t.textContent = lc.times[ph]; });
     var dl = $("#dayline"); if (dl) dl.title = "Daylight in " + L.city + " today: sunrise " + lc.sunrise + ", sunset " + lc.sunset;
   }

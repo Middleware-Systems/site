@@ -793,3 +793,155 @@ figure[data-mode="made"] .present-canvas { display: none; }
   .present-modes button { flex: 1 0 auto; padding: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .present-hint::before { animation: none !important; } }
+
+/* ---------------------------------------------------------------- the logo, bigger (30 Nov 2026)
+   The client: easier to spot as soon as you land, especially on a phone. At 22–28 px the lettering beside the gazelle
+   was 6–7 px tall. Now the logo is large while the page is at its top and settles to a compact size once it scrolls,
+   by transform only — the header keeps one height, so nothing on the page moves. On a phone the size is the room
+   between the menu and the bag (the centre column), never more. */
+:root { --head: 76px; }
+.head .logo .brandmark.h { height: 44px; transform-origin: 0 50%; transition: transform .45s var(--ease); will-change: transform; }
+:root[data-scrolled] .head .logo .brandmark.h { transform: scale(.75); }
+@media (max-width: 1020px) {
+  :root { --head: 66px; }
+  .head .logo .brandmark.h { height: min(36px, calc((100vw - 2 * var(--pad) - 184px) * 1365 / 5914)); transform-origin: 50% 50%; }
+  :root[data-scrolled] .head .logo .brandmark.h { transform: scale(.84); }
+}
+@media (prefers-reduced-motion: reduce) { .head .logo .brandmark.h { transition: none; } }
+
+/* ---------------------------------------------------------------- where you run (30 Nov 2026)
+   The client: switch between countries and see the setting change; times in the country's own local time. The country
+   buttons are the brand's markets (app/sun.py); the city list is grouped by them; the clock says the local time there. */
+.daylight .controls { flex-wrap: wrap; justify-content: flex-end; row-gap: 10px; }
+.countries { display: inline-flex; border: 1px solid rgba(244,242,238,.35); border-radius: 2px; background: rgba(8,8,7,.28);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.countries button { border: 0; background: none; color: inherit; font: 500 12px/1 var(--mono); letter-spacing: .05em; padding: 0 13px;
+  min-height: 40px; cursor: pointer; transition: background-color .3s var(--ease), color .3s var(--ease); }
+.countries button + button { border-left: 1px solid rgba(244,242,238,.2); }
+.countries button:hover { background: rgba(244,242,238,.12); }
+.countries button[aria-pressed="true"] { background: var(--yellow); color: var(--on-yellow); }
+.countries button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.daylight .clock { margin: 0; font: 500 12px/1 var(--mono); color: rgba(244,242,238,.74); white-space: nowrap; }
+.daylight .clock b { color: #F4F2EE; font-weight: 500; font-size: 14px; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .daylight .controls { justify-content: flex-start; width: 100%; }
+  .countries { width: 100%; }
+  .countries button { flex: 1 1 0; padding: 0 4px; }
+}
+
+/* ---------------------------------------------------------------- the week (30 Nov 2026)
+   Seven days in one row, the whole week at a glance: a session's time, what it is and the light it will have; a rest
+   day hatched and quiet so it reads as rest from across the room; today marked in yellow; the chosen day inverted. */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--line2); margin: 4px 0 12px; }
+.week .day { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; text-align: left; padding: 16px 14px 14px;
+  min-height: 156px; background: none; border: 0; border-left: 1px solid var(--line); color: var(--ink); cursor: pointer; font: inherit;
+  transition: background-color .25s var(--ease), color .25s var(--ease); }
+.week .day:first-child { border-left: 0; }
+.week .day:hover { background: var(--bg2); }
+.week .day .dn { font: 500 11px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); }
+.week .day .dn .abbr { display: none; }
+.week .day .tm { font-weight: 800; font-stretch: 118%; font-size: clamp(1.25rem, 1.9vw, 1.85rem); line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.week .day .act { width: 22px; height: 22px; margin-top: auto; }
+.week .day .lb { font-weight: 640; font-size: 14px; line-height: 1.1; }
+.week .day .lt { font: 500 11px/1.2 var(--mono); color: var(--ink2); min-height: 1.2em; white-space: nowrap; }
+.week .day .td { position: absolute; top: 13px; right: 11px; font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  background: var(--yellow); color: var(--on-yellow); padding: 3px 5px; border-radius: 2px; display: none; }
+.week .day.today .td { display: block; }
+.week .day.today { box-shadow: inset 0 3px 0 var(--yellow); }
+.week .day.rest { background: repeating-linear-gradient(135deg, transparent 0 7px, var(--line) 7px 8px); }
+.week .day.rest:hover { background: repeating-linear-gradient(135deg, var(--bg2) 0 7px, var(--line) 7px 8px); }
+.week .day.rest .tm { color: var(--ink3); font-weight: 700; }
+.week .day[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.week .day[aria-selected="true"].rest { background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(128,128,124,.4) 7px 8px), var(--ink); }
+.week .day[aria-selected="true"] .dn, .week .day[aria-selected="true"] .lt, .week .day[aria-selected="true"].rest .tm { color: inherit; opacity: .78; }
+.week .day:focus-visible { outline: 2px solid var(--yellow); outline-offset: -3px; }
+.week-said { font: 500 13px/1.45 var(--mono); color: var(--ink2); margin: 0 0 24px; min-height: 1.45em; }
+.week-said b { font-weight: 500; background: var(--yellow); color: var(--on-yellow); padding: 1px 5px; border-radius: 2px; }
+.rest-panel { padding: 34px 0 10px; }
+.rest-panel .kit-name { font-weight: 800; font-stretch: 118%; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1; margin: 0 0 10px; }
+@media (max-width: 760px) {
+  .week .day { align-items: center; text-align: center; gap: 6px; padding: 11px 2px 10px; min-height: 0; }
+  .week .day .dn .full { display: none; }
+  .week .day .dn .abbr { display: inline; }
+  .week .day .tm { font-size: 13px; font-weight: 700; font-stretch: 100%; margin-top: 0; }
+  .week .day .act { width: 20px; height: 20px; margin-top: 2px; }
+  .week .day .lb, .week .day .td { display: none !important; }
+  .week .day .lt { font-size: 0; min-height: 9px; }
+  .week .day .lt i { margin: 0; }
+  .week-said { font-size: 12px; }
+}
+
+/* ---------------------------------------------------------------- find your size (30 Nov 2026)
+   The item's own outline (cut from its photograph) with a numbered tape line for each measurement; a field lights its
+   line. The answer is one big size with its reasons under it, and a button that chooses it on the page. */
+.fit-open { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line2); background: none; color: var(--ink); border-radius: 2px;
+  font: 600 13px/1 var(--sans); letter-spacing: .02em; padding: 8px 12px; cursor: pointer; transition: border-color .2s, background-color .2s; }
+.fit-open:hover { border-color: var(--ink); background: var(--bg2); }
+.fit-open svg { color: var(--ink); }
+.fit-mine { margin: -4px 0 12px; font: 500 12.5px/1.3 var(--mono); color: var(--ink2); cursor: pointer; }
+.fit-mine b { background: var(--yellow); color: var(--on-yellow); padding: 1px 6px; border-radius: 2px; font-weight: 500; }
+dialog.fit-modal { width: min(940px, calc(100vw - 24px)); max-height: 92dvh; }
+.fit-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 28px; align-items: start; }
+.fit-grid.no-fig { grid-template-columns: 1fr; }
+.fit-fig { margin: 0; position: sticky; top: 0; background: var(--bg2); padding: 14px 10px 8px; }
+.fit-svg { display: block; width: 100%; height: auto; max-height: 62dvh; }
+.fit-shape { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+.fit-mark polyline { fill: none; stroke: var(--yellow); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 12 7;
+  transition: stroke-width .2s; }
+.fit-mark .end { fill: var(--yellow); stroke: var(--ink); stroke-width: 2; }
+.fit-mark .badge circle { fill: var(--ink); stroke: var(--yellow); stroke-width: 3; }
+.fit-mark .badge text { fill: var(--bg); font: 700 17px/1 var(--mono); text-anchor: middle; }
+.fit-mark.on polyline { stroke-width: 9; stroke-dasharray: none; }
+.fit-mark.on .badge circle { fill: var(--yellow); stroke: var(--ink); }
+.fit-mark.on .badge text { fill: var(--on-yellow); }
+.fit-fig figcaption { font: 500 11.5px/1.4 var(--mono); color: var(--ink2); margin-top: 6px; }
+.fit-units { display: inline-flex; border: 1px solid var(--line2); border-radius: 2px; margin-bottom: 16px; }
+.fit-units button { border: 0; background: none; color: var(--ink); font: 500 12px/1 var(--mono); padding: 9px 14px; cursor: pointer; }
+.fit-units button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.fit-field { padding: 12px 0 12px 14px; border-left: 3px solid var(--line); margin-bottom: 8px; transition: border-color .2s; }
+.fit-field.on { border-left-color: var(--yellow); }
+.fit-field label { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.fit-field label em { font: 500 10.5px/1 var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .07em; color: var(--ink3); }
+.fit-field .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); font: 700 12px/1 var(--mono); flex: none; }
+.fit-field.on .n { background: var(--yellow); color: var(--on-yellow); }
+.fit-inp { display: inline-flex; align-items: center; border: 1px solid var(--line2); border-radius: 2px; background: var(--bg); }
+.fit-inp:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(240,192,64,.35); }
+.fit-inp input { width: 7.5ch; border: 0; background: none; color: var(--ink); font: 600 20px/1 var(--sans); padding: 10px 4px 10px 12px; font-variant-numeric: tabular-nums; }
+.fit-inp input:focus { outline: none; }
+.fit-inp input[aria-invalid="true"] { color: var(--bad); }
+.fit-inp .u { font: 500 12px/1 var(--mono); color: var(--ink3); padding-right: 12px; }
+.fit-field select { min-height: 44px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink); font: 600 16px/1 var(--sans); padding: 0 12px; border-radius: 2px; }
+.fit-how { margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink2); max-width: 46ch; }
+.fit-remember { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: var(--ink2); margin-top: 6px; }
+.fit-out { margin: 20px 0 6px; padding: 18px 20px; background: var(--bg2); min-height: 64px; }
+.fit-idle, .fit-warn { margin: 0; font-size: 15px; }
+.fit-warn { color: var(--bad); font-weight: 600; }
+.fit-ans { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 26px; align-items: start; }
+.fit-k { margin: 0; font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .09em; color: var(--ink2); }
+.fit-size { margin: 4px 0 0; font-weight: 800; font-stretch: 120%; font-size: clamp(3rem, 7vw, 4.6rem); line-height: .95; letter-spacing: -.02em; }
+.fit-why p { margin: 2px 0 6px; font-weight: 600; }
+.fit-why ul { margin: 0 0 14px; padding-left: 18px; font-size: 14px; color: var(--ink2); }
+.fit-why li { margin: 3px 0; }
+.fit-chart { margin-top: 14px; }
+.fit-chart summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+@media (max-width: 760px) {
+  .fit-grid { grid-template-columns: 1fr; gap: 14px; }
+  .fit-fig { position: static; padding: 8px; }
+  .fit-svg { max-height: 30dvh; }
+  .fit-ans { grid-template-columns: 1fr; }
+  .modal.fit-modal .sheet-body { padding: 14px 16px 22px; }
+}
+
+/* on a phone the answer stays in sight while the measurements are typed (30 Nov 2026). The dialog is the one thing that
+   scrolls — a sheet body that scrolls too gives the sticky parts nothing to stick to */
+.modal.fit-modal .sheet-body { overflow: visible; }
+@media (max-width: 760px) {
+  .fit-out { position: sticky; bottom: -1px; z-index: 2; margin: 14px -16px -22px; padding: 14px 16px 16px; max-height: 46dvh; overflow: auto;
+    box-shadow: 0 -12px 28px rgba(0,0,0,.14); }
+  .fit-ans { gap: 2px 18px; grid-template-columns: auto minmax(0, 1fr); }
+  .fit-size { font-size: 2.6rem; }
+  .fit-why ul { font-size: 13px; margin-bottom: 10px; }
+}
+
+/* the bar's notices may wrap on a laptop (30 Nov 2026): the preview copy's long notice ran 49 px past a 1440 px screen */
+@media (min-width: 861px) { .topbar p { white-space: normal; text-wrap: balance; } .topbar p.tm { flex: 0 1 auto; min-width: 0; } }

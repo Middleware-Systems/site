@@ -46,14 +46,14 @@
   }
   /* the hero arc's height for an elevation — the same scale as app/sky.py: the horizon at 116 of 160 units,
      65 degrees above it 104 units, 60 below it 40 */
-  function arcY(e) { return e >= 0 ? 116 - Math.min(e, 65) / 65 * 104 : 116 + Math.min(-e, 60) / 60 * 40; }
+  function arcY(e) { return e >= 0 ? 116 - Math.min(e, 65) / 65 * 104 - (e > 65 ? (Math.min(e, 90) - 65) / 25 * 10 : 0) : 116 + Math.min(-e, 60) / 60 * 40; }
   g.AASun = { elevation: elevation, phase: phase, day: day, arcY: arcY };
   if (typeof module !== "undefined") module.exports = g.AASun;
 })(typeof window !== "undefined" ? window : globalThis);
 
-var AA_CITIES = {"London": [51.5074, -0.1278], "Birmingham": [52.4862, -1.8904], "Manchester": [53.4808, -2.2426], "Leeds": [53.8008, -1.5491], "Liverpool": [53.4084, -2.9916], "Newcastle": [54.9783, -1.6178], "Nottingham": [52.9548, -1.1581], "Bristol": [51.4545, -2.5879], "Brighton": [50.8225, -0.1372], "Cardiff": [51.4816, -3.1791], "Edinburgh": [55.9533, -3.1883], "Glasgow": [55.8642, -4.2518], "Aberdeen": [57.1497, -2.0943], "Belfast": [54.5973, -5.9301]};
+var AA_CITIES = {"London": [51.5074, -0.1278, "Europe/London", "uk", 1], "Birmingham": [52.4862, -1.8904, "Europe/London", "uk", 0], "Manchester": [53.4808, -2.2426, "Europe/London", "uk", 0], "Leeds": [53.8008, -1.5491, "Europe/London", "uk", 0], "Liverpool": [53.4084, -2.9916, "Europe/London", "uk", 0], "Newcastle": [54.9783, -1.6178, "Europe/London", "uk", 0], "Nottingham": [52.9548, -1.1581, "Europe/London", "uk", 0], "Bristol": [51.4545, -2.5879, "Europe/London", "uk", 0], "Brighton": [50.8225, -0.1372, "Europe/London", "uk", 0], "Cardiff": [51.4816, -3.1791, "Europe/London", "uk", 0], "Edinburgh": [55.9533, -3.1883, "Europe/London", "uk", 0], "Glasgow": [55.8642, -4.2518, "Europe/London", "uk", 0], "Aberdeen": [57.1497, -2.0943, "Europe/London", "uk", 0], "Belfast": [54.5973, -5.9301, "Europe/London", "uk", 0], "Paris": [48.8566, 2.3522, "Europe/Paris", "fr", 1], "Lyon": [45.764, 4.8357, "Europe/Paris", "fr", 0], "Marseille": [43.2965, 5.3698, "Europe/Paris", "fr", 0], "Bordeaux": [44.8378, -0.5792, "Europe/Paris", "fr", 0], "Lille": [50.6292, 3.0573, "Europe/Paris", "fr", 0], "Athens": [37.9838, 23.7275, "Europe/Athens", "gr", 1], "Thessaloniki": [40.6401, 22.9444, "Europe/Athens", "gr", 0], "Heraklion": [35.3387, 25.1442, "Europe/Athens", "gr", 0], "Dar es Salaam": [-6.7924, 39.2083, "Africa/Dar_es_Salaam", "tz", 1], "Arusha": [-3.3869, 36.683, "Africa/Dar_es_Salaam", "tz", 0], "Dodoma": [-6.163, 35.7516, "Africa/Dar_es_Salaam", "tz", 0], "Zanzibar City": [-6.1659, 39.2026, "Africa/Dar_es_Salaam", "tz", 0]};
 /* The preview copy's first script, in <head> before anything is drawn. tools/static_copy.py writes it after sun.js
-   and the cities (AA_CITIES), as one file. A static page cannot know the time it is opened at, so this sets the light
+   and the cities (AA_CITIES: lat, lon, time zone, country), as one file. A static page cannot know the time it is opened at, so this sets the light
    for now (as the store's server does per request), and on the home page starts the hero photograph for the light
    outside — not the one that was outside when the copy was built. */
 (function () {
@@ -63,7 +63,11 @@ var AA_CITIES = {"London": [51.5074, -0.1278], "Birmingham": [52.4862, -1.8904],
     var m = document.cookie.match(new RegExp("(?:^|; )" + k + "=([^;]*)"));
     try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; }
   }
-  var city = ck("aa_city"); if (!AA_CITIES[city]) city = "London";
+  var city = ck("aa_city");
+  if (!AA_CITIES[city]) {                       /* until the shopper chooses: the browser's own time zone picks the country */
+    var z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    city = "London"; for (var k in AA_CITIES) if (AA_CITIES[k][2] === z && AA_CITIES[k][4]) { city = k; break; }
+  }
   var ov = ck("aa_light"); if (ov !== "day" && ov !== "night") ov = "auto";
   var c = AA_CITIES[city], ph = AASun.phase(Date.now(), c[0], c[1]);
   r.dataset.phase = ph; r.dataset.override = ov;
@@ -71,7 +75,7 @@ var AA_CITIES = {"London": [51.5074, -0.1278], "Birmingham": [52.4862, -1.8904],
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = r.dataset.theme === "night" ? "#0B0B0A" : "#E8E6E2";
   if (r.dataset.copyPage !== "home") return;
-  var H = r.dataset.base + "static/hero/" + ph;
+  var cc = c[3] || "uk", H = r.dataset.base + "static/hero/" + cc + "-" + ph;
   [["(min-width: 721px)", H + "-1920.webp", H + "-1280.webp 1280w, " + H + "-1920.webp 1920w, " + H + "-2880.webp 2880w"],
    ["(max-width: 720px)", H + "-tall.webp", ""]].forEach(function (x) {
     var l = document.createElement("link");
@@ -81,7 +85,7 @@ var AA_CITIES = {"London": [51.5074, -0.1278], "Birmingham": [52.4862, -1.8904],
   });
   /* the photograph for now, switched on the moment the parser reaches it */
   function promote() {
-    var pic = document.querySelector('#scene picture[data-phase="' + ph + '"]'), img = pic && pic.querySelector("img");
+    var pic = document.querySelector('#scene picture[data-country="' + cc + '"][data-phase="' + ph + '"]'), img = pic && pic.querySelector("img");
     if (!img) return false;
     Array.prototype.forEach.call(pic.querySelectorAll("[data-srcset]"), function (el) { el.srcset = el.dataset.srcset; });
     if (img.dataset.src) img.src = img.dataset.src;
