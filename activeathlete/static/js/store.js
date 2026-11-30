@@ -29,6 +29,37 @@
   scrolled();
   window.addEventListener("scroll", function () { if (!scrolledQ) { scrolledQ = true; requestAnimationFrame(scrolled); } }, { passive: true });
 
+  /* the logo docks (30 Nov 2026): on the home page the header's logo starts over the hero's own slot, large, and travels
+     into the header as the page scrolls; its colour goes from the hero's light to the header's ink on the way */
+  var heroLogo = $("#hero-logo"), headLogo = $(".head .logo"), D = null, dockQ = false;
+  var canMix = window.CSS && CSS.supports && CSS.supports("color", "color-mix(in srgb, red 50%, blue)");
+  function dockMeasure() {
+    headLogo.style.transform = "none";
+    var s = window.scrollY, h = headLogo.getBoundingClientRect(), head = $(".head").getBoundingClientRect(), slot = heroLogo.getBoundingClientRect();
+    var bar = $(".topbar");
+    D = { left: h.left, w: h.width, off: h.top - head.top, bar: bar ? bar.getBoundingClientRect().height : 0,
+          slotTop: slot.top + s, slotLeft: slot.left, slotW: slot.width };
+    dock();
+  }
+  function dock() {
+    dockQ = false;
+    if (!D) return;
+    var s = window.scrollY, nat = Math.max(0, D.bar - s) + D.off;      // where the header's logo sits on screen now
+    var p = Math.min(1, Math.max(0, s / Math.max(1, D.slotTop - D.off))), e = p * p * (3 - 2 * p);
+    var top = (D.slotTop - s) * (1 - p) + nat * p, left = D.slotLeft * (1 - e) + D.left * e, sc = D.slotW / D.w * (1 - e) + e;
+    headLogo.style.transform = p >= 1 ? "none" : "translate(" + (left - D.left).toFixed(1) + "px," + (top - nat).toFixed(1) + "px) scale(" + sc.toFixed(4) + ")";
+    root.style.setProperty("--dock", (1 - e).toFixed(3));
+    root.toggleAttribute("data-docked", p >= 1);
+  }
+  if (heroLogo && headLogo && !reduce && canMix) {
+    root.classList.add("docking");
+    dockMeasure();
+    window.addEventListener("resize", dockMeasure);
+    window.addEventListener("load", dockMeasure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(dockMeasure);
+    window.addEventListener("scroll", function () { if (!dockQ) { dockQ = true; requestAnimationFrame(dock); } }, { passive: true });
+  }
+
   /* ------------------------------------------------------------ the light */
   var L = {};
   try { L = JSON.parse($("#light-data").textContent); } catch (e) {}
@@ -138,6 +169,17 @@
     var when = $("#edit-when"); if (when) when.textContent = city + (isPreview ? " · at " + hm(st.ms) : " · now");
     var clock = $("#local-clock");
     if (clock) { $("b", clock).textContent = hm(Date.now()); $(".z", clock).textContent = zoneName(Date.now()); }
+    /* every country's own time and light, on its button (a world clock, 30 Nov 2026) */
+    $$("button[data-country]").forEach(function (b) {
+      var c0 = null;
+      for (var c in GEO) if (GEO[c][3] === b.dataset.country && GEO[c][4]) { c0 = c; break; }
+      if (!c0) return;
+      var now = Date.now(), t = fmt(GEO[c0][2]).hm.format(new Date(now)), ph = window.AASun ? AASun.phase(now, GEO[c0][0], GEO[c0][1]) : null;
+      var tb = $("[data-ctime]", b), pb = $("[data-cphase]", b);
+      if (tb) tb.textContent = t;
+      if (pb && ph) pb.className = "ph-" + ph;
+      b.setAttribute("aria-label", b.getAttribute("aria-label").split(", ")[0] + ", " + t + " there now");
+    });
     if (!isPreview) onTime.forEach(function (f) { f(); });
   }
   var onTime = [];                               // what else keeps the chosen city's time (the week)
@@ -232,8 +274,17 @@
   if (FIT && $("#fit-form")) (function () {
     var form = $("#fit-form"), out = $("#fit-out"), mine = $("#fit-mine"), remember = $("#fit-remember"), unit = "cm", KEY = "aa_fit";
     var M = FIT.measures, S = FIT.sizes, first = M[0], shown = null;
+    var G = FIT.garment, way = "body", fgrid = $(".fit-grid");          // a garment you own, laid flat (30 Nov 2026)
     /* the answer is rewritten only when it changes: a field's blur must never replace the button being pressed */
-    function put(html) { if (html !== shown) { out.innerHTML = html; shown = html; } }
+    function put(html) { if (html !== shown) { out.innerHTML = html; shown = html; } clear(); }
+    /* on a phone the answer is pinned to the foot of the finder: the field being typed in is moved clear of it */
+    function clear() {
+      var f = document.activeElement, d = $("#guide");
+      if (!f || !form.contains(f) || !/INPUT|SELECT/.test(f.tagName) || !d || getComputedStyle(out).position !== "sticky") return;
+      var o = out.getBoundingClientRect(), r = f.getBoundingClientRect();
+      if (r.bottom > o.top - 8) d.scrollTop += r.bottom - o.top + 20;
+    }
+    form.addEventListener("focusin", function () { setTimeout(clear, 60); });
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     function r1(x) { return Math.round(x * 10) / 10; }
     function inch(x) { return Math.round(x / 2.54 * 2) / 2; }
@@ -272,12 +323,70 @@
       });
       return { vals: vals, bad: bad };
     }
-    function save(vals) {
-      try { if (remember && remember.checked) localStorage.setItem(KEY, JSON.stringify({ unit: unit, v: vals })); else localStorage.removeItem(KEY); } catch (e) {}
+    function readOwn() {
+      var vals = {}, bad = [];
+      (G ? G.measures : []).forEach(function (m) {
+        var el = $("#fit-" + m.key); if (!el) return;
+        var raw = String(el.value || "").trim().replace(",", ".");
+        el.removeAttribute("aria-invalid");
+        if (raw === "") return;
+        var n = Number(raw), c = unit === "in" ? n * 2.54 : n;
+        if (!isFinite(n) || c < 10 || c > 130) { bad.push([m, raw]); el.setAttribute("aria-invalid", "true"); }
+        else vals[m.key] = c;
+      });
+      return { vals: vals, bad: bad };
+    }
+    function save(vals, own) {
+      try {
+        if (remember && remember.checked) {
+          var prev = JSON.parse(localStorage.getItem(KEY) || "null") || {}, owns = prev.own || {};
+          if (G) owns[G.word] = own || {};
+          localStorage.setItem(KEY, JSON.stringify({ unit: unit, v: vals, own: owns }));
+        } else localStorage.removeItem(KEY);
+      } catch (e) {}
+    }
+    function diff(x, more, less) { return Math.abs(x) < 0.25 ? "the same" : show(Math.abs(x)) + " " + (x > 0 ? more : less); }
+    function answerOwn(ro) {
+      if (mine) mine.hidden = true;
+      var Lm = G.measures, w = ro.vals.g_width, l = ro.vals.g_length;
+      if (ro.bad.length) {
+        put('<p class="fit-warn">Check the ' + esc(ro.bad[0][0].label.toLowerCase()) + ": " + esc(ro.bad[0][1]) + " is not a garment measurement in " +
+            (unit === "in" ? "inches" : "centimetres") + ".</p>");
+        return;
+      }
+      if (w == null) { put('<p class="fit-idle">Measure the ' + esc(Lm[0].label.toLowerCase()) + " of a " + esc(G.word) + " you own — the nearest size appears here.</p>"); return; }
+      var rows = G.sizes.map(function (g) {
+        var dw = g.width - w, dl = l == null ? null : g.length - l;
+        return { g: g, dw: dw, dl: dl, score: Math.abs(dw) * 2 + (dl == null ? 0 : Math.abs(dl)) };
+      });
+      var ranked = rows.slice().sort(function (a, b) { return a.score - b.score; }), best = ranked[0], next = ranked[1];
+      var table = '<table class="fit-cmp"><thead><tr><th>Size</th><th>' + esc(Lm[0].label) + "</th><th>" + esc(Lm[1].label) + "</th></tr></thead><tbody>" +
+        rows.map(function (r) {
+          return "<tr" + (r === best ? ' class="best"' : "") + "><th>" + esc(r.g.size) + "</th><td>" + show(r.g.width) + " · " + diff(r.dw, "wider", "narrower") +
+            "</td><td>" + show(r.g.length) + (r.dl == null ? "" : " · " + diff(r.dl, "longer", "shorter")) + "</td></tr>";
+        }).join("") + "</tbody></table>";
+      if (Math.abs(best.dw) > 4) {
+        put('<p class="fit-warn">Nothing in this range is within 4 cm of your ' + esc(G.word) + "’s " + esc(Lm[0].label.toLowerCase().replace(", laid flat", "")) +
+            ": the nearest, " + esc(best.g.size) + ", is " + diff(best.dw, "wider", "narrower") + ".</p>" + table);
+        return;
+      }
+      var notes = [];
+      if (best.dl != null && Math.abs(best.dl) > 3) notes.push(esc(best.g.size) + " is " + diff(best.dl, "longer", "shorter") + " than yours.");
+      if (next && next.score - best.score < 1) notes.push(esc(next.g.size) + " is almost as close — " + diff(next.dw, "wider", "narrower") + (next.dl == null ? "" : ", " + diff(next.dl, "longer", "shorter")) + ".");
+      var btn = $('.sizes [data-size="' + best.g.size.replace(/"/g, "") + '"]');
+      if (btn && btn.classList.contains("out")) notes.push(esc(best.g.size) + " is sold out in this colour — choose it to be emailed when it is back.");
+      if (FIT.fit_note) notes.push("Fit: " + esc(FIT.fit_note));
+      put('<div class="fit-ans"><div><p class="fit-k">Nearest to yours</p><p class="fit-size">' + esc(best.g.size) + '</p></div><div class="fit-why"><p>Yours: ' +
+          show(w) + (l == null ? "" : " × " + show(l)) + ". Our " + esc(best.g.size) + ": " + show(best.g.width) + " × " + show(best.g.length) + " — " +
+          diff(best.dw, "wider", "narrower") + (best.dl == null ? "" : ", " + diff(best.dl, "longer", "shorter")) + ".</p>" + table +
+          (notes.length ? "<ul>" + notes.map(function (n) { return "<li>" + n + "</li>"; }).join("") + "</ul>" : "") +
+          '<button type="button" class="btn" data-fit-choose="' + esc(best.g.size) + '">Choose ' + esc(best.g.size) + "</button></div></div>");
+      if (mine) { mine.innerHTML = "From a " + esc(G.word) + " you own: <b>" + esc(best.g.size) + "</b>"; mine.hidden = false; }
     }
     function answer() {
+      if (way === "own" && G) { var ro = readOwn(); save(read().vals, ro.vals); answerOwn(ro); return; }
       var rd = read(), vals = rd.vals;
-      save(vals);
+      save(vals, readOwn().vals);
       if (mine) mine.hidden = true;
       if (rd.bad.length) {
         var b = rd.bad[0][0], lo = b.key === "shoe" ? b.sane[0] : (unit === "in" ? inch(b.sane[0]) : b.sane[0]), hi = b.key === "shoe" ? b.sane[1] : (unit === "in" ? inch(b.sane[1]) : b.sane[1]);
@@ -331,7 +440,7 @@
     }
     function setUnit(u) {
       if (u === unit) return;
-      M.forEach(function (m) {
+      M.concat(G ? G.measures : []).forEach(function (m) {
         var el = $("#fit-" + m.key); if (!el || m.key === "shoe" || el.value.trim() === "") return;
         var n = Number(el.value.trim().replace(",", ".")); if (!isFinite(n)) return;
         el.value = u === "in" ? inch(n) : r1(n * 2.54);
@@ -346,6 +455,14 @@
       answer();
     }
     $$("[data-unit]", form).forEach(function (b) { b.addEventListener("click", function () { setUnit(b.dataset.unit); }); });
+    function setWay(w) {
+      way = w; form.dataset.way = w; shown = null;
+      $$(".fit-ways [data-way]", form).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.way === w)); });
+      $$(".fit-field", form).forEach(function (f) { f.hidden = (f.dataset.way || "body") !== w; });
+      if (fgrid) fgrid.classList.toggle("way-own", w === "own");
+      answer();
+    }
+    $$(".fit-ways [data-way]", form).forEach(function (b) { b.addEventListener("click", function () { setWay(b.dataset.way); }); });
     form.addEventListener("input", answer);
     form.addEventListener("change", function (e) { if (e.target === remember || e.target.tagName === "SELECT") answer(); });
     form.addEventListener("submit", function (e) { e.preventDefault(); answer(); });
@@ -377,7 +494,9 @@
         var el = $("#fit-" + m.key), x = kept.v[m.key]; if (!el || x == null) return;
         el.value = m.key === "shoe" ? x : (unit === "in" ? inch(x) : r1(x));
       });
-      answer();
+      var own = G && kept.own ? kept.own[G.word] : null;          // a garment's numbers come back only for the same kind of garment
+      if (own) (G.measures).forEach(function (m) { var el = $("#fit-" + m.key); if (el && own[m.key] != null) el.value = unit === "in" ? inch(own[m.key]) : r1(own[m.key]); });
+      if (own && own.g_width != null && kept.v[first.key] == null) setWay("own"); else answer();
     }
   })();
 

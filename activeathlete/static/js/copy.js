@@ -331,7 +331,7 @@
       '<path class="curve up" d="' + a.d + '" clip-path="url(#arc-above)"/><path class="curve down" d="' + a.d + '" clip-path="url(#arc-below)"/></svg>' +
       (a.sunrise_x != null ? '<span class="lbl rise" style="--x:' + pyf(rnd(a.sunrise_x / 14.4, 2)) + '">Sunrise <b>' + lc.sunrise + "</b></span>" : "") +
       (a.sunset_x != null ? '<span class="lbl set" style="--x:' + pyf(rnd(a.sunset_x / 14.4, 2)) + '">Sunset <b>' + lc.sunset + "</b></span>" : "") +
-      '<span class="lbl peak" style="--x:' + pyf(rnd(a.peak_x / 14.4, 2)) + ";--y:" + pyf(rnd(a.peak_y / 1.6, 2)) + '">Highest · ' + a.noon_elev + "°</span>" +
+      '<span class="lbl peak' + (a.peak_y < 30 ? " under" : "") + '" style="--x:' + pyf(rnd(a.peak_x / 14.4, 2)) + ";--y:" + pyf(rnd(a.peak_y / 1.6, 2)) + '">Highest · ' + a.noon_elev + "°</span>" +
       '<div class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>' +
       '<span class="now-tick" id="now-tick" style="--x:' + pyf(s.x) + '" hidden></span>' +
       '<input type="range" id="scrub" min="0" max="1439" step="1" value="' + Math.round(s.x * 14.4) + '" aria-label="Move the sun through the day — the store changes its light">' +

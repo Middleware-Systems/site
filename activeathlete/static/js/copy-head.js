@@ -46,7 +46,10 @@
   }
   /* the hero arc's height for an elevation — the same scale as app/sky.py: the horizon at 116 of 160 units,
      65 degrees above it 104 units, 60 below it 40 */
-  function arcY(e) { return e >= 0 ? 116 - Math.min(e, 65) / 65 * 104 - (e > 65 ? (Math.min(e, 90) - 65) / 25 * 10 : 0) : 116 + Math.min(-e, 60) / 60 * 40; }
+  function arcY(e) {
+    if (e < 0) return 116 + Math.min(-e, 60) / 60 * 40;
+    return e <= 55 ? 116 - e / 65 * 104 : 116 - (55 / 65 * 104 + 26 * (1 - Math.exp(-(e - 55) / 14)));
+  }
   g.AASun = { elevation: elevation, phase: phase, day: day, arcY: arcY };
   if (typeof module !== "undefined") module.exports = g.AASun;
 })(typeof window !== "undefined" ? window : globalThis);

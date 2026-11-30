@@ -945,3 +945,70 @@ dialog.fit-modal { width: min(940px, calc(100vw - 24px)); max-height: 92dvh; }
 
 /* the bar's notices may wrap on a laptop (30 Nov 2026): the preview copy's long notice ran 49 px past a 1440 px screen */
 @media (min-width: 861px) { .topbar p { white-space: normal; text-wrap: balance; } .topbar p.tm { flex: 0 1 auto; min-width: 0; } }
+
+/* ---------------------------------------------------------------- the logo docks (30 Nov 2026, the client: "easier to
+   spot as soon as you land, especially on mobile"). On the home page the header's own logo starts in the hero, large and
+   light over the photograph, and travels into the header as the page scrolls — one logo, never two. Without the script,
+   or for someone who asked for less motion, the hero keeps its own copy and the header its own. */
+.hero-logo { width: min(500px, 36vw); aspect-ratio: 5914 / 1365; color: #F4F2EE; margin: 0 0 clamp(20px, 3.6vh, 38px);
+  filter: drop-shadow(0 2px 18px rgba(0,0,0,.3)); }
+.hero-logo svg { display: block; width: 100%; height: auto; }
+:root.docking .hero-logo svg { visibility: hidden; }
+:root.docking .head .logo { position: relative; z-index: 2; transform-origin: 0 0; will-change: transform;
+  color: color-mix(in srgb, #F4F2EE calc(var(--dock, 0) * 100%), var(--ink)); }
+:root.docking .head .logo .brandmark.h { height: 33px; transform: none !important; transition: none;
+  filter: drop-shadow(0 2px 14px rgba(0,0,0, calc(var(--dock, 0) * .32))); }
+@media (max-width: 1020px) {
+  :root.docking .head .logo .brandmark.h { height: min(30px, calc((100vw - 2 * var(--pad) - 184px) * 1365 / 5914)); }
+}
+@media (max-width: 720px) { .hero-logo { width: min(82vw, 340px); margin-bottom: 20px; } }
+
+/* the switch as a world clock (30 Nov 2026): each country with its own time and light now, so the choice reads at once */
+.countries button { display: grid; gap: 5px; justify-items: start; padding: 8px 14px 9px; min-height: 52px; text-align: left; }
+.countries .cn { font: 600 11px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+.countries .ct { display: inline-flex; align-items: center; font: 600 17px/1 var(--sans); font-stretch: 110%; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.countries .ct i { width: 8px; height: 8px; margin-right: 6px; }
+.countries button[aria-pressed="true"] .ct i { box-shadow: inset 0 0 0 1.5px var(--on-yellow); }
+@media (max-width: 720px) {
+  .countries button { justify-items: center; text-align: center; padding: 8px 2px 9px; min-height: 54px; }
+  .countries .ct { font-size: 15px; }
+}
+
+/* the week names each day's session; the sport sits under it in small capitals (30 Nov 2026) */
+.week .day .sp { font: 500 10px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); margin-top: -3px; }
+.week .day[aria-selected="true"] .sp { color: inherit; opacity: .7; }
+.week .day.rest .sp { display: none; }
+@media (max-width: 760px) { .week .day .sp { display: none; } }
+
+/* two ways to find a size (30 Nov 2026): yourself, or a garment you own laid flat — the client's "length and width" */
+.fit-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line2); border-radius: 2px; margin-bottom: 16px; }
+.fit-ways button { display: grid; gap: 4px; text-align: left; padding: 11px 14px; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.fit-ways button + button { border-left: 1px solid var(--line2); }
+.fit-ways b { font-size: 14px; font-weight: 700; }
+.fit-ways span { font: 500 11px/1.3 var(--mono); color: var(--ink3); }
+.fit-ways button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.fit-ways button[aria-pressed="true"] span { color: inherit; opacity: .75; }
+.fit-ways button:focus-visible { outline: 2px solid var(--yellow); outline-offset: -3px; }
+.fit-grid .fit-svg .fit-mark[data-way="own"] { display: none; }
+.fit-grid.way-own .fit-svg .fit-mark[data-way="own"] { display: inline; }
+.fit-grid.way-own .fit-svg .fit-mark[data-way="body"] { display: none; }
+.fit-cmp { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-size: 13.5px; }
+.fit-cmp th, .fit-cmp td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.fit-cmp th { font: 500 10.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink2); }
+.fit-cmp tr.best td, .fit-cmp tr.best th { font-weight: 700; color: var(--ink); background: rgba(240,192,64,.22); }
+@media (max-width: 760px) { .fit-ways b { font-size: 13px; } }
+
+.fit-fig figcaption .for-own, .fit-grid.way-own .fit-fig figcaption .for-body { display: none; }
+.fit-grid.way-own .fit-fig figcaption .for-own { display: inline; }
+/* on a phone the pinned answer is the size and its reason; the full comparison waits in the chart below, and the field
+   being typed in is always scrolled clear of the pinned answer */
+@media (max-width: 760px) {
+  dialog.fit-modal { scroll-padding-bottom: 40dvh; }
+  .fit-out { max-height: 36dvh; }
+  .fit-out .fit-cmp { display: none; }
+}
+/* the product in use, as large as the product itself (30 Nov 2026): the gallery's second picture spans the column */
+@media (min-width: 901px) { .gallery figure:nth-child(2) { grid-column: 1 / -1; } }
+
+/* a sun high overhead (Dar es Salaam): its "highest" label sits just under the top of the arc, not up among the controls */
+.sky-arc .lbl.peak.under { top: calc(var(--y) * (100% - 22px) / 100 + 12px); }
