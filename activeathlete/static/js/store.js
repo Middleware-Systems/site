@@ -89,9 +89,16 @@
     var p = {}; fmt(tzOf(c)).parts.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
     return { y: +p.year, m: +p.month - 1, d: +p.day, mins: (+p.hour % 24) * 60 + (+p.minute), wd: WD.indexOf(p.weekday) };
   }
+  // each market's zone by its offset at that moment, named as Python names it (1 Dec 2026): a browser's own short name
+  // differs by browser — Safari on an iPhone said "GMT+0" in London and "GMT+3" in Dar es Salaam
+  var ZONES = { "Europe/London": { 0: "GMT", 60: "BST" }, "Europe/Paris": { 60: "CET", 120: "CEST" },
+                "Europe/Athens": { 120: "EET", 180: "EEST" }, "Africa/Dar_es_Salaam": { 180: "EAT" } };
   function zoneName(ms) {
+    var u = localNow(ms), m = Math.floor(ms / 60000) * 60000;
+    var off = Math.round((Date.UTC(u.y, u.m, u.d, 0, u.mins) - m) / 60000), n = (ZONES[tzOf()] || {})[off];
+    if (n) return n;
     var z = ""; fmt(tzOf()).zone.formatToParts(new Date(ms)).forEach(function (x) { if (x.type === "timeZoneName") z = x.value; });
-    return z === "GMT+3" && tzOf() === "Africa/Dar_es_Salaam" ? "EAT" : z;    // East Africa Time, as Python names it
+    return z;
   }
   function hm(ms) { return ms ? fmt(tzOf()).hm.format(new Date(ms)) : "—"; }
   function dur(s) { var m = Math.floor(s / 60), h = Math.floor(m / 60); m = m % 60; return h ? h + " h " + (m < 10 ? "0" : "") + m + " min" : m + " min"; }

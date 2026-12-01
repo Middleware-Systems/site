@@ -87,7 +87,9 @@ button { cursor: pointer; }
   .topbar.two > .ann { animation-delay: -5s; }
   .topbar.two .ann::before { display: none; }
 }
-@keyframes turns { 0%, 44% { opacity: 1; transform: none; } 50%, 94% { opacity: 0; transform: translateY(-4px); visibility: hidden; } 100% { opacity: 1; } }
+/* one notice leaves before the other arrives (1 Dec 2026): the two used to cross-fade over each other for half a second */
+@keyframes turns { 0% { opacity: 0; transform: translateY(4px); } 3%, 46% { opacity: 1; transform: none; }
+  49%, 100% { opacity: 0; transform: translateY(-4px); visibility: hidden; } }
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) { .topbar.two > p { animation: none; } .topbar.two > .ann { display: none; } }
 
 /* the day line: today's light under the header, on every page — yellow at the two edges, the day between, a point at now */
@@ -1012,3 +1014,33 @@ dialog.fit-modal { width: min(940px, calc(100vw - 24px)); max-height: 92dvh; }
 
 /* a sun high overhead (Dar es Salaam): its "highest" label sits just under the top of the arc, not up among the controls */
 .sky-arc .lbl.peak.under { top: calc(var(--y) * (100% - 22px) / 100 + 12px); }
+
+/* ---------------------------------------------------------------- the phone hero, uncrowded (1 Dec 2026, Mazhar: "too
+   crowded … i need everything to stay dont delete anything but just change the structure for the phone view. the laptop
+   view is good dont change it"). On a phone the photograph carries the brand alone: the logo and the line at its head,
+   the runner clear in the middle, the two buttons at its foot. Where you run — the countries, the city and its clock,
+   the light, the arc — becomes its own dark panel under the photograph, in the order a hand uses it: choose, read, drag.
+   Every rule is inside max-width 720px; above it nothing here applies (the panel's name is display: none). */
+.dl-kick { display: none; }
+@media (max-width: 720px) {
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; background: #0B0B0A; }
+  .hero .wrap { display: contents; }
+  .hero .scene, .hero::after { grid-row: 1 / 2; grid-column: 1 / -1; }   /* the photograph covers its own row only (an
+                                                                           abspos item's "auto" end is the container's edge) */
+  .hero-top { grid-row: 1; grid-column: 1; display: flex; flex-direction: column; min-width: 0;
+    min-height: max(540px, calc(100svh - var(--head) - 34px)); padding: 30px var(--pad) 24px; }
+  .hero .cta { margin: auto 0 0; padding-top: 28px; }
+  .hero::after { background: linear-gradient(180deg, rgba(8,8,7,.64) 0%, rgba(8,8,7,.16) 32%, rgba(8,8,7,0) 46%,
+    rgba(8,8,7,0) 66%, rgba(8,8,7,.5) 84%, #0B0B0A 100%); }
+  .daylight { grid-row: 2; grid-column: 1; min-width: 0; padding: 8px var(--pad) 28px; background: #0B0B0A; }
+  .dl-kick { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font: 500 11px/1 var(--mono); letter-spacing: .16em;
+    text-transform: uppercase; color: rgba(244,242,238,.56); }
+  .dl-kick::after { content: ""; flex: 1; height: 1px; background: rgba(244,242,238,.16); }
+  .sky-head { flex-direction: column; align-items: stretch; gap: 20px; margin-bottom: 10px; }
+  .daylight .controls { order: -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; align-items: center; }
+  .daylight .countries { grid-column: 1 / -1; }
+  .daylight select { width: 100%; min-height: 44px; }
+  .daylight .clock { justify-self: end; }
+  .daylight .now-btn { grid-column: 1 / -1; justify-self: start; padding: 2px 0 0; }
+  .daylight .line { font-size: 1.15rem; }
+}
