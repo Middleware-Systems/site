@@ -26,6 +26,14 @@
   });
   syncMotion();
 
+  /* ---------------------------------------------------------------- the menu: closes on a choice, outside, or Escape */
+  var mnav = document.querySelector("[data-mnav]");
+  if (mnav) {
+    mnav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { mnav.removeAttribute("open"); }); });
+    document.addEventListener("click", function (e) { if (mnav.open && !mnav.contains(e.target)) mnav.removeAttribute("open"); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mnav.open) { mnav.removeAttribute("open"); mnav.querySelector("summary").focus(); } });
+  }
+
   /* ---------------------------------------------------------------- the intro: once, after first paint */
   var hero = document.querySelector("[data-hero]");
   /* rAF never fires in a background tab, so a timer starts it too; whichever comes first wins */
