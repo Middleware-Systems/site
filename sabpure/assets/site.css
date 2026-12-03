@@ -136,12 +136,13 @@ ul, ol { list-style: none; }
 .wall__head { align-items: flex-end; margin-bottom: clamp(24px, 3vw, 36px); }
 /* the wall by sector (2 Dec 2026): FMCG across the width — its eleven and the note on the official representation fill
    three rows of four — then the other three sectors side by side, each under its header, and the group's strip last */
-.wsecs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(30px, 3.4vw, 52px) clamp(20px, 2.2vw, 36px); }
+.wsecs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: clamp(30px, 3.4vw, 52px) clamp(20px, 2.2vw, 36px); }
 .wsec { grid-column: span var(--n); min-width: 0; }
 .wsec--lead { grid-column: 1 / -1; }
 .wall__grid { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: clamp(10px, 1.1vw, 16px); }
 .wsec--lead .wall__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .wsec:not(.wsec--lead) .tile { aspect-ratio: .92 / 1; }
+.wsec:not(.wsec--lead) .wall__grid { column-gap: clamp(20px, 2.2vw, 36px); }
 .wall__grid.wall__grid--you { margin-top: clamp(26px, 3vw, 40px); grid-template-columns: 1fr; }
 .wnote { display: flex; flex-direction: column; gap: 8px; padding: clamp(16px, 1.6vw, 24px); border-radius: clamp(18px, 1.8vw, 26px);
   background: var(--n05); border: 1.5px dashed var(--n20); color: var(--navy); }
@@ -592,12 +593,12 @@ html.js .card.enter { animation: enter .55s var(--ease) both; }
   .wsecs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 30px; }
   .wsec--lead .wall__grid, .wall__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .wsec:not(.wsec--lead) .tile { aspect-ratio: .88 / 1; }
+  .wsec:not(.wsec--lead) .wall__grid { column-gap: 10px; }
   .wnote { padding: 14px; }
   .wnote__seal { width: 26px; height: 26px; }
   .wnote__k { font-size: 14.5px; }
   .wnote p { font-size: 12.5px; }
   .sechead { margin-bottom: 12px; }
-  .wsec:not(.wsec--lead) .sechead { min-height: 0; }
   .wsec { grid-column: 1 / -1; }
   .hero__eyebrow { flex-wrap: nowrap; align-items: flex-start; }
   .hero__eyebrow .dot { flex: none; margin-top: .35em; }
@@ -706,12 +707,11 @@ html.js[data-motion="off"] .map__arc { stroke-dashoffset: 0; transition: none; }
 .port-head__h { margin-top: 12px; font-family: var(--display); font-weight: 800; font-size: clamp(26px, 2.7vw, 42px); line-height: 1.1; letter-spacing: -.03em; color: var(--navy); }
 :lang(ar) .port-head__h { font-weight: 500; letter-spacing: 0; line-height: 1.4; }
 /* one layout everywhere: the number and the name, then what the sector is and its count */
-.sechead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 4px 10px; padding-bottom: 12px; margin-bottom: 16px;
+.sechead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-bottom: 12px; margin-bottom: 16px;
   border-bottom: 2px solid var(--navy); color: var(--navy); text-decoration: none; }
-.sechead__no { grid-area: 1 / 1; }
-.sechead__name { grid-area: 1 / 2; }
-.sechead__sub { grid-area: 2 / 2 / auto / -1; }
-.sechead__count { grid-area: 1 / 3; }
+.sechead__name { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.sechead__count { margin-inline-start: auto; }
+.sechead__sub { order: 2; flex: 1 0 100%; padding-inline-start: calc(1.6em + 10px); }  /* the count stays beside the name */
 .sechead__no { font-family: Montserrat, sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: .08em; color: var(--n60); }
 .sechead__name { font-family: var(--display); font-weight: 800; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.2; letter-spacing: -.02em; }
 :lang(ar) .sechead__name { font-weight: 500; letter-spacing: 0; line-height: 1.4; }
@@ -720,7 +720,6 @@ html.js[data-motion="off"] .map__arc { stroke-dashoffset: 0; transition: none; }
 .sechead__count { align-self: center; padding: 4px 11px; border-radius: 999px; background: var(--n05); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 :lang(ar) .sechead__count { font-size: 13.5px; font-weight: 500; }
 /* side by side, the headers keep one height, so their rules and the facings or tiles under them line up */
-.bays .sechead, .wsec:not(.wsec--lead) .sechead { min-height: 96px; align-content: end; }
 a.sechead:hover .sechead__name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .bay--you .sechead__no { font-size: 15px; line-height: 1; }
 
@@ -752,7 +751,9 @@ html.js .mark-hero.go .t-fade { opacity: 1; }
 .shelf__tier { max-width: var(--max); margin: 0 auto; padding: 0 var(--gut) 28px; }
 .shelf__tier--2 { padding-top: clamp(8px, 1.4vw, 20px); }
 /* each sector its own bay: its header board, its run of facings, its own rail; a clear gap between bays (2 Dec 2026) */
-.bays { display: flex; align-items: flex-start; gap: clamp(22px, 2.8vw, 48px); }
+.bays { display: flex; align-items: flex-end; gap: clamp(28px, 3.2vw, 48px); }
+/* on the second tier a picture stays over its own bay: at 768–900 px Pinkberry's crossed into Paul & Shark's */
+.shelf__tier--2 .facing__pic { max-width: 110%; }
 .bay { flex: var(--n) 1 0; min-width: 0; display: flex; flex-direction: column; }
 .shelf__row { display: flex; gap: clamp(6px, .7vw, 12px); position: relative;
   height: calc(clamp(230px, 31vh, 320px) + 54px); padding-top: 70px; padding-bottom: 88px; }
@@ -844,8 +845,10 @@ html.js .fcs.is-in .facing__pic { opacity: 1; transform: none; transition: trans
   .shelf__tier::-webkit-scrollbar { display: none; }
   .bays { width: max-content; gap: 26px; }
   .bay { flex: none; }
-  .bays .sechead { width: min(100%, calc(100vw - 2 * var(--gut))); min-height: 0; }
-  .bay[data-bay="fmcg"] .sechead { position: sticky; inset-inline-start: 0; }
+  /* a header fills its bay but never sets its width (its one-line width had widened every bay by up to 300 px); FMCG's
+     long bay keeps its board a screen wide and in view as it scrolls */
+  .bays .sechead { width: 0; min-width: 100%; }
+  .bay[data-bay="fmcg"] .sechead { position: sticky; inset-inline-start: 0; width: calc(100vw - 2 * var(--gut)); min-width: 0; }
   .shelf__row { height: auto; width: max-content; padding-top: 64px; }
   .facing { flex: 0 0 42vw; height: 236px; scroll-snap-align: start; }
   .facing:hover, .facing:focus-within { flex-grow: 0; }
