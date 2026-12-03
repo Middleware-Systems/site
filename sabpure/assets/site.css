@@ -445,8 +445,8 @@ html.js .map.is-in .map__pulse { animation: pulse 1.6s ease-out 1.6s 3; }
 .proof__pics { position: absolute; inset-inline-end: 22px; top: 50%; translate: 0 -50%; display: flex; }
 .proof__pics > span { width: 92px; height: 92px; border-radius: 50%; background: var(--white); display: grid; place-items: center; box-shadow: 0 0 0 4px var(--navy), inset 0 0 0 5px var(--c); }
 .proof__pics > span.dark { background: var(--navy); }
-.proof__pics > span + span { margin-inline-start: -20px; }
-.proof__pics img { width: 70%; height: auto; max-height: 48%; object-fit: contain; }
+.proof__pics > span + span { margin-inline-start: -14px; }
+.proof__pics img { width: 62%; height: auto; max-height: 46%; object-fit: contain; }
 html.js [data-reveal] { opacity: 0; transform: translateY(26px); }
 html.js [data-reveal].is-in { opacity: 1; transform: none; transition: opacity .8s calc(var(--i, 0) * .1s), transform .9s var(--ease) calc(var(--i, 0) * .1s); }
 
@@ -588,7 +588,7 @@ html.js .card.enter { animation: enter .55s var(--ease) both; }
   .wall__head { margin-bottom: 14px; }
   .wall__keys { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); scrollbar-width: none; }
   .wall__keys::-webkit-scrollbar { display: none; }
-  .wall__key { min-height: 36px; font-size: 13px; }
+  .wall__key { min-height: 40px; font-size: 13px; }
   .wsecs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 30px; }
   .wsec--lead .wall__grid, .wall__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .wsec:not(.wsec--lead) .tile { aspect-ratio: .88 / 1; }
@@ -604,8 +604,8 @@ html.js .card.enter { animation: enter .55s var(--ease) both; }
   .tile { aspect-ratio: .88 / 1; }
   .tile__a { --chrome: 80px; border-radius: 18px; }
   .tile__top { min-height: 22px; }
-  .tile__from { font-size: 9.5px; letter-spacing: .1em; }
-  :lang(ar) .tile__from { font-size: 11.5px; }
+  .tile__from { font-size: 11px; letter-spacing: .06em; }
+  :lang(ar) .tile__from { font-size: 12px; }
   .tile__rep { height: 22px; padding-inline: 4px; }
   .tile__label { width: min(88cqw, calc((100cqh - var(--chrome)) / .62)); }
   .tile__label::before { inset: 5px; border-radius: 7px; }
@@ -624,7 +624,8 @@ html.js .card.enter { animation: enter .55s var(--ease) both; }
   .figures { grid-template-columns: repeat(2, 1fr); }
   .figures li { border: 0; padding-inline-end: 12px; }
   .dcard { position: relative; top: auto; height: auto; min-height: 0; margin-bottom: 16px; }
-  .stack--stick .dcard { position: sticky; top: calc(70px + var(--i) * 4px); margin-bottom: 5vh; }
+  .stack--stick .dcard { position: sticky; top: calc(70px + var(--i) * 4px); margin-bottom: 5vh; display: grid; min-height: var(--stack-h, 0px); }
+  .stack--stick .card__in { height: auto; }
   .stack--stick .dcard:last-child { margin-bottom: 0; }
   .card__in { grid-template-columns: 1fr; grid-template-rows: auto auto; }
   .card__art { order: -1; height: 200px; }
@@ -660,6 +661,10 @@ html.js .card.enter { animation: enter .55s var(--ease) both; }
   .proof__pics { top: auto; bottom: 22px; translate: none; }
   .order__row li { width: 58px; height: 58px; }
   .foot__cols { grid-template-columns: 1fr; }
+  /* thumb-sized targets (2 Dec 2026): the logo, the footer's links and "back to top" were 21–33 px tall */
+  .top__logo { padding-block: 7px; margin-block: -7px; }
+  .foot__cols a { padding-block: 8px; }
+  .foot__top { display: inline-block; padding: 12px 0; }
   .pillar { grid-template-columns: 1fr; }
   .mission { grid-template-columns: 1fr; }
   .mission__list { grid-column: 1; grid-row: auto; margin-top: 10px; }
@@ -839,20 +844,21 @@ html.js .fcs.is-in .facing__pic { opacity: 1; transform: none; transition: trans
   .shelf__tier::-webkit-scrollbar { display: none; }
   .bays { width: max-content; gap: 26px; }
   .bay { flex: none; }
-  .bays .sechead { position: sticky; inset-inline-start: 0; width: min(100%, calc(100vw - 2 * var(--gut))); min-height: 0; }
-  .facing__cat, html.js .facing__cat { max-height: 3.8em; }
+  .bays .sechead { width: min(100%, calc(100vw - 2 * var(--gut))); min-height: 0; }
+  .bay[data-bay="fmcg"] .sechead { position: sticky; inset-inline-start: 0; }
   .shelf__row { height: auto; width: max-content; padding-top: 64px; }
   .facing { flex: 0 0 42vw; height: 236px; scroll-snap-align: start; }
   .facing:hover, .facing:focus-within { flex-grow: 0; }
   .facing__pic { top: -58px; height: calc(58px + 50%); }
   .facing__name, .facing:hover .facing__name, .facing:focus-within .facing__name { writing-mode: horizontal-tb; transform: none; font-size: min(20px, calc(100cqi / (var(--len, 8) * .7))); white-space: normal; }
-  html.js .facing__cat { opacity: .85; max-height: 2.4em; margin-top: 4px; white-space: normal; font-size: 12px; }
+  html.js .facing__cat { opacity: .85; max-height: 3.8em; margin-top: 4px; white-space: normal; font-size: 12px; line-height: 1.25; }
   .v-fc .card__img { width: auto; height: 92%; max-width: 70%; }
   /* on a phone the picture was 61.6 % of the art's width (70 % of its 88 %), its height its own, its top 6.82 % of its own
      height below the art's, and never under 176 px tall (88 % of the 200 px art: a wide picture, Midea, on a narrow phone) —
      measured on the build of 7 Nov at 360–760 px and held exactly here; --ar is the picture's height over its width */
-  .v-fc .card__art > picture { position: absolute; left: 50%; top: 0; width: max(61.6%, calc(176px / var(--ar, 1))); height: auto; translate: -50% 6.8182%; display: block; }
-  .v-fc .card__art > picture > .card__img { width: 100%; height: auto; max-width: none; max-height: none; }
+  .v-fc .card__art { height: 224px; }
+  .v-fc .card__art > picture { position: absolute; inset: 12px 15% 10px; width: auto; height: auto; translate: none; display: block; }
+  .v-fc .card__art > picture > .card__img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
   .v-fc .dc-label { width: min(44%, 170px); bottom: 4%; }
 }
 @media (prefers-reduced-motion: reduce) {

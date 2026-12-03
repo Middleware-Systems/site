@@ -185,9 +185,12 @@
   function fit() {
     if (!stack) return;
     stack.classList.remove("stack--stick");
+    stack.style.removeProperty("--stack-h");
     if (!window.matchMedia("(max-width: 760px)").matches) return;
-    var room = window.innerHeight - 70 - cards.length * 4 - 12;
-    for (var i = 0; i < cards.length; i++) if (cards[i].offsetHeight > room) return;
+    var room = window.innerHeight - 70 - cards.length * 4 - 12, tallest = 0;
+    for (var i = 0; i < cards.length; i++) { if (cards[i].offsetHeight > room) return; tallest = Math.max(tallest, cards[i].offsetHeight); }
+    /* every card as tall as the tallest: a shorter card stuck over a taller one showed that one's foot (2 Dec 2026) */
+    stack.style.setProperty("--stack-h", tallest + "px");
     stack.classList.add("stack--stick");
   }
   fit();
